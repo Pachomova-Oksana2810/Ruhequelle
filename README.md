@@ -133,9 +133,6 @@ See [backend/NOTIFICATION_SETUP.md](backend/NOTIFICATION_SETUP.md) for detailed 
 |--------|---------------------------------------|--------------------------------|
 | GET    | `/api/appointments/availability`      | Get available slots (start, end) |
 | POST   | `/api/appointments`                   | Create appointment            |
-| GET    | `/api/appointments`                   | List all appointments         |
-| GET    | `/api/appointments/calendar/{id}`     | Export single appointment ICS |
-| GET    | `/api/appointments/calendar`          | Export all appointments ICS   |
 
 ## License
 

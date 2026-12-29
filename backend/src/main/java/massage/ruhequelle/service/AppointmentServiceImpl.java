@@ -48,11 +48,6 @@ public class AppointmentServiceImpl implements AppointmentService {
     }
 
     @Override
-    public Appointment findById(Long id) {
-        return repository.findById(id).orElseThrow();
-    }
-
-    @Override
     public boolean isSlotTaken(LocalDate date, LocalTime time) {
         return repository.existsByDateAndTime(date, time);
     }

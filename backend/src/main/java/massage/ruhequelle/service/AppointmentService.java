@@ -10,7 +10,6 @@ public interface AppointmentService {
     Appointment save(Appointment appointment);
 
     List<Appointment> findAll();
-    Appointment findById(Long id);
     boolean isSlotTaken(LocalDate date, LocalTime time);
     List<Appointment> findBetween(LocalDate start, LocalDate end);
 

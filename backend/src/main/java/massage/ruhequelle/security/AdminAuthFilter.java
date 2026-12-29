@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 import java.io.IOException;
 
@@ -14,6 +15,8 @@ import java.io.IOException;
 public class AdminAuthFilter extends OncePerRequestFilter {
 
     public static final String HEADER_NAME = "X-Admin-Password";
+
+    private static final UrlPathHelper PATH_HELPER = new UrlPathHelper();
 
     @Value("${ADMIN_PASSWORD:}")
     private String adminPassword;
@@ -41,7 +44,9 @@ public class AdminAuthFilter extends OncePerRequestFilter {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
-        String uri = request.getRequestURI();
-        return uri == null || !uri.startsWith("/api/admin");
+        // Compare the decoded path, as Spring does when it picks the controller. The raw URI
+        // would let encoded spellings of /api/admin through without a password.
+        String path = PATH_HELPER.getPathWithinApplication(request);
+        return !path.startsWith("/api/admin");
     }
 }

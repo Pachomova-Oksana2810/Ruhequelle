@@ -8,12 +8,10 @@ import massage.ruhequelle.service.AppointmentService;
 import massage.ruhequelle.service.NotificationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -100,6 +98,9 @@ public class AppointmentController {
 
     @PostMapping
     public ResponseEntity<?> save(@RequestBody Appointment appointment) {
+        // Set by the server only: a client-sent id would overwrite someone else's appointment
+        appointment.setId(null);
+        appointment.setGoogleCalendarEventId(null);
         if (!service.isBookable(appointment.getDate(), appointment.getTime())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Slot is not available");
         }
@@ -119,61 +120,4 @@ public class AppointmentController {
         }
         return ResponseEntity.ok().build();
     }
-
-    @GetMapping
-    public List<Appointment> findAll() {
-        return service.findAll();
-    }
-
-    @GetMapping("/calendar/{id}")
-    public ResponseEntity<byte[]> exportCalendar(@PathVariable Long id) {
-        Appointment app = service.findById(id);
-
-        LocalDate startDate = LocalDate.parse(app.getDate().format(DateTimeFormatter.BASIC_ISO_DATE));
-        LocalTime startTime = LocalTime.parse(app.getTime().format(DateTimeFormatter.ofPattern("HHmmss")));
-
-        String ics =
-                        "BEGIN:VCALENDAR\n" +
-                        "VERSION:2.0\n" +
-                        "BEGIN:VEVENT\n" +
-                        "SUMMARY:Massage Termin\n" +
-                        "DTSTART:" + startDate + "T" + startTime + "\n" +
-                        "END:VEVENT\n" +
-                        "END:VCALENDAR";
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=appointment.ics")
-                .body(ics.getBytes(StandardCharsets.UTF_8));
-    }
-
-    @GetMapping("/calendar")
-    public ResponseEntity<byte[]> exportCalendarFeed() {
-        List<Appointment> appointments = service.findAll();
-
-        StringBuilder builder = new StringBuilder();
-        builder.append("BEGIN:VCALENDAR\n");
-        builder.append("VERSION:2.0\n");
-
-        DateTimeFormatter dateFormatter = DateTimeFormatter.BASIC_ISO_DATE;
-        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HHmmss");
-
-        for (Appointment app : appointments) {
-            builder.append("BEGIN:VEVENT\n");
-            builder.append("SUMMARY:Massage Termin\n");
-            builder.append("DTSTART:")
-                    .append(app.getDate().format(dateFormatter))
-                    .append("T")
-                    .append(app.getTime().format(timeFormatter))
-                    .append("\n");
-            builder.append("END:VEVENT\n");
-        }
-
-        builder.append("END:VCALENDAR");
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=appointments.ics")
-                .body(builder.toString().getBytes(StandardCharsets.UTF_8));
-    }
-
-
 }
