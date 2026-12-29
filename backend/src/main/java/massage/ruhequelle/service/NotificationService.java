@@ -1,6 +1,7 @@
 package massage.ruhequelle.service;
 
 import massage.ruhequelle.model.Appointment;
+import massage.ruhequelle.model.Review;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -174,6 +175,23 @@ public class NotificationService {
             log.warn("Telegram skipped: enabled={}, hasToken={}, hasChatId={}",
                     telegramEnabled, telegramBotToken != null && !telegramBotToken.isBlank(),
                     telegramChatId != null && !telegramChatId.isBlank());
+        }
+    }
+
+    /** Tells the owner that a review is waiting for approval in the admin panel. */
+    public void notifyNewReview(Review review) {
+        String body = "Name: " + review.getName() + "\n"
+                + "Bewertung: " + review.getRating() + " von 5\n\n"
+                + review.getText() + "\n\n"
+                + "Die Bewertung ist noch nicht öffentlich. Freigeben oder löschen im Admin-Bereich unter \"Bewertungen\".";
+
+        if (emailEnabled) {
+            brevoService.sendEmail(emailTo, "Ruhequelle", "Neue Bewertung wartet auf Freigabe", body);
+        }
+        boolean hasTelegram = telegramBotToken != null && !telegramBotToken.isBlank()
+                && telegramChatId != null && !telegramChatId.isBlank();
+        if (telegramEnabled && hasTelegram) {
+            sendTelegram("⭐ Neue Bewertung: Ruhequelle\n\n" + body);
         }
     }
 

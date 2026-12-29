@@ -10,8 +10,9 @@ import {
 import AdminNewsTab from "../components/admin/AdminNewsTab";
 import AdminServicesTab from "../components/admin/AdminServicesTab";
 import AdminGalleryTab from "../components/admin/AdminGalleryTab";
+import AdminReviewsTab from "../components/admin/AdminReviewsTab";
 
-type AdminTab = "termine" | "nachrichten" | "behandlungen" | "galerie";
+type AdminTab = "termine" | "nachrichten" | "behandlungen" | "galerie" | "bewertungen";
 
 const SLOT_TIMES = [
   "08:15",
@@ -683,6 +684,13 @@ export default function Admin() {
         >
           Galerie
         </button>
+        <button
+          type="button"
+          className={`admin-tab${activeTab === "bewertungen" ? " admin-tab-active" : ""}`}
+          onClick={() => setActiveTab("bewertungen")}
+        >
+          Bewertungen
+        </button>
       </nav>
 
       {listError && activeTab === "termine" && <p className="admin-error">{listError}</p>}
@@ -952,6 +960,12 @@ export default function Admin() {
       )}
       {activeTab === "galerie" && (
         <AdminGalleryTab
+          onLogout={logout}
+          onMessage={setActionMessage}
+        />
+      )}
+      {activeTab === "bewertungen" && (
+        <AdminReviewsTab
           onLogout={logout}
           onMessage={setActionMessage}
         />

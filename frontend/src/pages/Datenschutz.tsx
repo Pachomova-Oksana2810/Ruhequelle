@@ -44,6 +44,9 @@ export default function Datenschutz() {
             Behandlung
           </li>
           <li>
+            <strong>Bewertungen:</strong> Name, Sternebewertung, Text und Datum
+          </li>
+          <li>
             <strong>Technische Daten:</strong> IP-Adresse, Browser-Typ und
             -Version sowie weitere Informationen, die Ihr Browser automatisch
             übermittelt
@@ -60,6 +63,10 @@ export default function Datenschutz() {
           <li>
             Erinnerungen und Bestätigungen per E-Mail und SMS zu versenden
           </li>
+          <li>
+            von Ihnen abgegebene Bewertungen zu prüfen und auf dieser Website zu
+            veröffentlichen
+          </li>
         </ul>
       </div>
 
@@ -67,6 +74,12 @@ export default function Datenschutz() {
         <h3>4. Rechtsgrundlage</h3>
         <p>Die Verarbeitung erfolgt auf Grundlage von:</p>
         <ul>
+          <li>
+            <strong>Art. 6 Abs. 1 lit. a DSGVO</strong> – aufgrund Ihrer
+            Einwilligung (Veröffentlichung von Bewertungen). Sie können die
+            Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, zum
+            Beispiel per E-Mail.
+          </li>
           <li>
             <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> – zur Erfüllung eines
             Vertrags bzw. zur Durchführung vorvertraglicher Maßnahmen
@@ -87,6 +100,10 @@ export default function Datenschutz() {
           <strong>3 Jahren nach dem letzten Termin</strong> gespeichert und
           danach automatisch gelöscht, sofern keine gesetzlichen
           Aufbewahrungspflichten entgegenstehen.
+        </p>
+        <p>
+          Bewertungen werden gespeichert, bis Sie Ihre Einwilligung widerrufen
+          oder wir die Bewertung löschen.
         </p>
       </div>
 
@@ -155,15 +172,10 @@ export default function Datenschutz() {
       </div>
 
       <div className="datenschutz-block">
-        <h3>8. Cookies und lokale Speicherung</h3>
+        <h3>8. Cookies</h3>
         <p>
           Auf dieser Website werden ausschließlich technisch notwendige Cookies
           eingesetzt. Tracking- oder Werbe-Cookies werden nicht verwendet.
-        </p>
-        <p>
-          Für Bewertungen wird <strong>localStorage</strong> im Browser
-          verwendet. Die Speicherung erfolgt ausschließlich lokal auf Ihrem
-          Gerät; es findet keine Übertragung an einen Server statt.
         </p>
       </div>
 

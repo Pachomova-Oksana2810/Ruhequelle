@@ -3,9 +3,11 @@ import {
   parseCmsServiceList,
   parseGalleryList,
   parseNewsList,
+  parseReviewList,
   type CmsService,
   type GalleryItemDto,
   type NewsItem,
+  type ReviewDto,
 } from "../types/cms";
 
 export async function fetchPublicNews(): Promise<NewsItem[]> {
@@ -47,5 +49,40 @@ export async function fetchPublicGallery(): Promise<GalleryItemDto[]> {
     return parseGalleryList(data);
   } catch {
     return [];
+  }
+}
+
+export async function fetchPublicReviews(): Promise<ReviewDto[]> {
+  try {
+    const res = await fetch(`${API_URL}/api/reviews`);
+    if (!res.ok) {
+      return [];
+    }
+    const data: unknown = await res.json();
+    return parseReviewList(data);
+  } catch {
+    return [];
+  }
+}
+
+export type NewReview = {
+  name: string;
+  rating: number;
+  text: string;
+  /** Honeypot: stays empty for real visitors. */
+  website: string;
+};
+
+/** @returns true if the server accepted the review */
+export async function submitReview(review: NewReview): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_URL}/api/reviews`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(review),
+    });
+    return res.ok;
+  } catch {
+    return false;
   }
 }

@@ -1053,6 +1053,29 @@ body {
   margin: 0;
 }
 
+.review-form-hint {
+  color: #7b6b5a;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Honeypot: out of sight for people, still in the form for bots */
+.review-form .review-form-website {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+}
+
+.admin-review-text {
+  min-width: 220px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .review-form .pill-button {
   margin-top: 0.5rem;
   align-self: start;

@@ -29,6 +29,15 @@ export type GalleryItemDto = {
   visible: boolean;
 };
 
+export type ReviewDto = {
+  id: number;
+  name: string;
+  rating: number;
+  text: string;
+  createdAt: string;
+  approved: boolean;
+};
+
 export type NewsForm = {
   title: string;
   content: string;
@@ -154,4 +163,26 @@ export function parseGalleryList(raw: unknown): GalleryItemDto[] {
   return raw
     .map(parseGalleryItem)
     .filter((item): item is GalleryItemDto => item !== null);
+}
+
+export function parseReview(raw: unknown): ReviewDto | null {
+  if (!isRecord(raw) || typeof raw.id !== "number") {
+    return null;
+  }
+  const rating = typeof raw.rating === "number" ? Math.round(raw.rating) : 5;
+  return {
+    id: raw.id,
+    name: String(raw.name ?? ""),
+    rating: Math.min(5, Math.max(1, rating)),
+    text: String(raw.text ?? ""),
+    createdAt: parsePublishedAt(raw.createdAt),
+    approved: Boolean(raw.approved),
+  };
+}
+
+export function parseReviewList(raw: unknown): ReviewDto[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw.map(parseReview).filter((item): item is ReviewDto => item !== null);
 }

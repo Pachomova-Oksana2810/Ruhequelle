@@ -1,14 +1,18 @@
 import {useEffect, useState} from "react";
-import {fetchPublicGallery} from "../api/cms";
+import {Link} from "react-router-dom";
+import {fetchPublicGallery, fetchPublicReviews, submitReview} from "../api/cms";
 import type {GalleryItemDto} from "../types/cms";
 import {useScrollAnimation} from "../hooks/useScrollAnimation";
 
-const STORAGE_KEY = "ruhequelle-reviews";
+// Must match the limits in the backend (Review.java)
+const MAX_NAME_LENGTH = 80;
+const MAX_TEXT_LENGTH = 1500;
+
+const emptyForm = {name: "", rating: 5, text: "", website: ""};
 
 type Review = {
   id: string;
   name: string;
-  email: string;
   rating: number;
   text: string;
   date: string;
@@ -18,7 +22,6 @@ const initialReviews: Review[] = [
   {
     id: "1",
     name: "Maria S.",
-    email: "",
     rating: 5,
     text: "Sehr entspannte Atmosphäre und eine Massage, die genau auf meine Bedürfnisse abgestimmt war.",
     date: "",
@@ -26,7 +29,6 @@ const initialReviews: Review[] = [
   {
     id: "2",
     name: "Leon K.",
-    email: "",
     rating: 5,
     text: "Professionell, freundlich und mit viel Herz. Ich komme definitiv wieder.",
     date: "",
@@ -34,45 +36,19 @@ const initialReviews: Review[] = [
   {
     id: "3",
     name: "Natalia P.",
-    email: "",
     rating: 5,
     text: "Man fühlt sich sofort wohl. Meine Verspannungen waren nach der Sitzung deutlich besser.",
     date: "",
   },
 ];
 
-function loadReviews(): Review[] {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const parsed: unknown = JSON.parse(stored);
-      return Array.isArray(parsed) ? (parsed as Review[]) : [];
-    }
-  } catch {
-    // ignore
-  }
-  return [];
-}
-
-function saveReviews(reviews: Review[]) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
-  } catch {
-    // ignore
-  }
-}
-
 export default function Gallery() {
   const [galleryItems, setGalleryItems] = useState<GalleryItemDto[]>([]);
   const [galleryLoading, setGalleryLoading] = useState(true);
   const [galleryError, setGalleryError] = useState("");
-  const [userReviews, setUserReviews] = useState<Review[]>(loadReviews);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    rating: 5,
-    text: "",
-  });
+  const [userReviews, setUserReviews] = useState<Review[]>([]);
+  const [form, setForm] = useState(emptyForm);
+  const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
   const pageRef = useScrollAnimation<HTMLElement>();
@@ -103,9 +79,30 @@ export default function Gallery() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const reviews = await fetchPublicReviews();
+      if (!cancelled) {
+        setUserReviews(
+          reviews.map((r) => ({
+            id: `review-${r.id}`,
+            name: r.name,
+            rating: r.rating,
+            text: r.text,
+            date: r.createdAt ? new Date(r.createdAt).toLocaleDateString("de-DE") : "",
+          }))
+        );
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const allReviews = [...initialReviews, ...userReviews];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setSuccess("");
@@ -122,21 +119,18 @@ export default function Gallery() {
       return;
     }
 
-    const newReview: Review = {
-      id: `review-${Date.now()}`,
-      name: trimmedName,
-      email: form.email.trim(),
-      rating: form.rating,
-      text: trimmedText,
-      date: new Date().toLocaleDateString("de-DE"),
-    };
+    setSubmitting(true);
+    const accepted = await submitReview({...form, name: trimmedName, text: trimmedText});
+    setSubmitting(false);
 
-    const updated = [...userReviews, newReview];
-    saveReviews(updated);
-    setUserReviews(updated);
-
-    setForm({name: "", email: "", rating: 5, text: ""});
-    setSuccess("Vielen Dank! Ihre Bewertung wurde gespeichert.");
+    if (!accepted) {
+      setError(
+        "Ihre Bewertung konnte nicht gesendet werden. Bitte versuchen Sie es später noch einmal."
+      );
+      return;
+    }
+    setForm(emptyForm);
+    setSuccess("Vielen Dank! Ihre Bewertung wird nach einer Prüfung veröffentlicht.");
   };
 
   return (
@@ -189,7 +183,7 @@ export default function Gallery() {
       <div ref={reviewsRef} className="reviews scroll-animate">
         <h3>Kundenstimmen</h3>
 
-        <form className="review-form" onSubmit={handleSubmit}>
+        <form className="review-form" onSubmit={(e) => void handleSubmit(e)}>
           <h4>Bewertung schreiben</h4>
           {error && <p className="review-form-error">{error}</p>}
           {success && <p className="review-form-success">{success}</p>}
@@ -199,21 +193,11 @@ export default function Gallery() {
               <input
                 type="text"
                 placeholder="Ihr Name"
+                maxLength={MAX_NAME_LENGTH}
                 value={form.name}
                 onChange={(e) => setForm((p) => ({...p, name: e.target.value}))}
               />
             </label>
-            <label>
-              E-Mail
-              <input
-                type="email"
-                placeholder="Ihre E-Mail (optional)"
-                value={form.email}
-                onChange={(e) => setForm((p) => ({...p, email: e.target.value}))}
-              />
-            </label>
-          </div>
-          <div className="review-form-row">
             <label>
               Bewertung
               <select
@@ -235,15 +219,36 @@ export default function Gallery() {
             <textarea
               placeholder="Teilen Sie Ihre Erfahrung..."
               rows={4}
+              maxLength={MAX_TEXT_LENGTH}
               value={form.text}
               onChange={(e) => setForm((p) => ({...p, text: e.target.value}))}
             />
           </label>
-          <button type="submit" className="pill-button">
-            Bewertung absenden
+          <input
+            className="review-form-website"
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={form.website}
+            onChange={(e) => setForm((p) => ({...p, website: e.target.value}))}
+          />
+          <p className="review-form-hint">
+            Mit dem Absenden stimmen Sie der Veröffentlichung von Name und
+            Bewertung auf dieser Website zu. Die Einwilligung können Sie
+            jederzeit widerrufen. Mehr dazu in der{" "}
+            <Link to="/datenschutz">Datenschutzerklärung</Link>.
+          </p>
+          <button type="submit" className="pill-button" disabled={submitting}>
+            {submitting ? "Wird gesendet…" : "Bewertung absenden"}
           </button>
         </form>
 
+        <p className="review-form-hint">
+          Wir sichten Bewertungen vor der Veröffentlichung. Ob sie von
+          tatsächlichen Kundinnen und Kunden stammen, wird nicht überprüft.
+        </p>
         <div className="review-grid">
           {allReviews.map((r) => (
             <article key={r.id} className="review-card">
