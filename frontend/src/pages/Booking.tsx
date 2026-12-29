@@ -36,18 +36,8 @@ function isSameMonth(isoDate: string, year: number, month: number): boolean {
   return date.getFullYear() === year && date.getMonth() === month;
 }
 
-// Fallback-Slots wenn API nicht erreichbar ist
-function generateFallbackSlots(): Slot[] {
-  const slots: Slot[] = [];
-  const today = new Date();
-  for (let d = 0; d <= BOOKING_DAYS_AHEAD; d++) {
-    const date = addDays(today, d);
-    const dateStr = toLocalIsoDate(date);
-    const times = ["08:15", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
-    times.forEach((time) => slots.push({date: dateStr, time, available: true}));
-  }
-  return slots;
-}
+const PHONE_HREF = "tel:+491705996137";
+const PHONE_LABEL = "+49 170 599 6137";
 
 function toLocalIsoDate(date: Date): string {
   const y = date.getFullYear();
@@ -94,6 +84,8 @@ export default function Booking() {
   });
   const [slots, setSlots] = useState<Slot[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [selectedDate, setSelectedDate] = useState<string>("");
@@ -108,7 +100,7 @@ export default function Booking() {
   useEffect(() => {
     const fetchSlots = async () => {
       setLoading(true);
-      setError("");
+      setLoadFailed(false);
       const start = new Date();
       const end = addDays(start, BOOKING_DAYS_AHEAD);
       const startIso = toLocalIsoDate(start);
@@ -118,16 +110,18 @@ export default function Booking() {
         const res = await axios.get(
           `${API_URL}/api/appointments/availability?start=${startIso}&end=${endIso}`
         );
-        setSlots(Array.isArray(res.data) ? res.data : []);
+        if (!Array.isArray(res.data)) throw new Error("Unexpected availability response");
+        setSlots(res.data);
       } catch {
-        setError("Verfügbare Zeiten konnten nicht geladen werden. Demo-Modus aktiv.");
-        setSlots(generateFallbackSlots());
+        // Nie erfundene Zeiten anzeigen: ohne echte Daten ist keine Online-Buchung möglich
+        setSlots([]);
+        setLoadFailed(true);
       } finally {
         setLoading(false);
       }
     };
     fetchSlots();
-  }, []);
+  }, [reloadKey]);
 
   const groupedSlots = useMemo(() => {
     return slots.reduce<Record<string, Slot[]>>((acc, slot) => {
@@ -253,12 +247,14 @@ export default function Booking() {
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         if (err.code === "ERR_NETWORK" || !err.response) {
-          setError("Server nicht erreichbar. Backend auf localhost:8080 starten.");
+          setError(`Die Buchung konnte nicht bestätigt werden. Bitte ruf kurz an: ${PHONE_LABEL}`);
         } else if (err.response?.status === 409) {
           setError("Slot ist bereits belegt. Bitte anderes Datum oder Zeit wählen.");
         } else if (err.response?.status === 400) {
           const detail = formatApiErrorBody(err.response?.data);
           setError(detail || "Ungültige Daten. Bitte prüfen.");
+        } else if (err.response.status >= 500) {
+          setError(`Die Online-Buchung ist gerade nicht möglich. Bitte ruf an: ${PHONE_LABEL}`);
         } else {
           const detail = formatApiErrorBody(err.response?.data);
           setError(
@@ -386,6 +382,21 @@ export default function Booking() {
                 ))}
               </div>
             </div>
+          ) : loadFailed ? (
+            <div role="alert">
+              <p className="error-text">
+                Die Online-Buchung ist vorübergehend nicht verfügbar. Bitte
+                vereinbare deinen Termin telefonisch:{" "}
+                <a href={PHONE_HREF}>{PHONE_LABEL}</a>
+              </p>
+              <button
+                type="button"
+                className="booking-submit-button"
+                onClick={() => setReloadKey((key) => key + 1)}
+              >
+                Erneut versuchen
+              </button>
+            </div>
           ) : (
             <>
           <div className="booking-calendar-panel">
@@ -477,6 +488,7 @@ export default function Booking() {
             </>
           )}
 
+          {!loadFailed && (
           <div className="booking-submit-row">
             <label className="booking-privacy-consent">
               <input
@@ -510,6 +522,7 @@ export default function Booking() {
               Termin bestätigen
             </button>
           </div>
+          )}
         </div>
       </div>
     </section>
