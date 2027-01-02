@@ -47,4 +47,9 @@ public class Appointment {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Column(length = 32)
     private String termsVersion;
+
+    /** Promotion the client asked for when booking online; null if none. */
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Column(length = 64)
+    private String promo;
 }

@@ -2,6 +2,7 @@ import {useEffect, useMemo, useState} from "react";
 import {Link} from "react-router-dom";
 import axios from "axios";
 import {MASSAGE_OPTIONS} from "../data/massageTypes";
+import {isJanuaryPromoActive} from "../data/promo";
 import {API_URL, BOOKING_DAYS_AHEAD} from "../api/config.ts";
 import {useScrollAnimation} from "../hooks/useScrollAnimation";
 
@@ -92,6 +93,8 @@ export default function Booking() {
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [promoActive] = useState(isJanuaryPromoActive);
+  const [januaryPromo, setJanuaryPromo] = useState(false);
   const pageRef = useScrollAnimation<HTMLElement>();
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const now = new Date();
@@ -248,6 +251,7 @@ export default function Booking() {
         date: form.date,
         time: form.time,
         termsAccepted,
+        januaryPromo,
       });
       setSuccess(
         "Termin erfolgreich gebucht! Die Bestätigung mit den Terminregelungen (PDF) kommt per E-Mail."
@@ -257,6 +261,7 @@ export default function Booking() {
       setSelectedTime("");
       setPrivacyAccepted(false);
       setTermsAccepted(false);
+      setJanuaryPromo(false);
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         if (err.code === "ERR_NETWORK" || !err.response) {
@@ -503,6 +508,20 @@ export default function Booking() {
 
           {!loadFailed && (
           <div className="booking-submit-row">
+            {promoActive && (
+              <label className="booking-privacy-consent">
+                <input
+                  type="checkbox"
+                  checked={januaryPromo}
+                  onChange={(e) => setJanuaryPromo(e.target.checked)}
+                />
+                <span>
+                  🌿 Ich möchte die <strong>Januar-Aktion 4+1</strong> nutzen:
+                  4 Massagen im Voraus bezahlen, die 5. (günstigste) ist gratis.
+                  Anna meldet sich wegen Zahlung und weiterer Termine. (optional)
+                </span>
+              </label>
+            )}
             <label className="booking-privacy-consent">
               <input
                 type="checkbox"

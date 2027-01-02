@@ -2,13 +2,11 @@ import {useEffect, useState} from "react";
 import {Link} from "react-router-dom";
 import {API_URL} from "../api/config";
 import {fetchPublicNews} from "../api/cms";
+import {isJanuaryPromoActive} from "../data/promo";
 import type {NewsItem} from "../types/cms";
 import {useScrollAnimation} from "../hooks/useScrollAnimation";
 
 const NEWS_POLL_MS = 5000;
-
-/** Die Januar-Aktion verschwindet nach dem 31.01.2027 (Berliner Zeit) automatisch. */
-const JANUARY_PROMO_END = new Date("2027-02-01T00:00:00+01:00");
 
 function formatNewsDate(iso: string): string {
   if (!iso) {
@@ -33,7 +31,7 @@ export default function Home() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [newsLoading, setNewsLoading] = useState(true);
   const [muted, setMuted] = useState(true);
-  const [showPromo] = useState(() => new Date() < JANUARY_PROMO_END);
+  const [showPromo] = useState(isJanuaryPromoActive);
   const promoRef = useScrollAnimation<HTMLElement>();
   const newsRef = useScrollAnimation<HTMLElement>();
   const actionsRef = useScrollAnimation<HTMLElement>();
@@ -150,7 +148,10 @@ export default function Home() {
                     Du buchst 4 Massagen und bezahlst diese direkt zusammen im
                     Voraus.
                   </li>
-                  <li>Als Dankeschön erhältst du eine 5. Massage kostenlos.</li>
+                  <li>
+                    Als Dankeschön erhältst du eine 5. Massage kostenlos. Gratis
+                    ist die günstigste der fünf Massagen.
+                  </li>
                   <li>
                     Die Aktion gilt für Buchungen im Zeitraum vom 01.01. bis
                     einschließlich 31.01.2027.

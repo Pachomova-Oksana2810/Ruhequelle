@@ -7,6 +7,7 @@ import massage.ruhequelle.model.BlockedSlot;
 import massage.ruhequelle.repository.BlockedSlotRepository;
 import massage.ruhequelle.service.AppointmentService;
 import massage.ruhequelle.service.BookingTerms;
+import massage.ruhequelle.service.JanuaryPromo;
 import massage.ruhequelle.service.NotificationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -121,6 +122,9 @@ public class AppointmentController {
         appointment.setTime(request.time());
         appointment.setTermsAcceptedAt(LocalDateTime.now(BERLIN).truncatedTo(ChronoUnit.SECONDS));
         appointment.setTermsVersion(BookingTerms.VERSION);
+        if (Boolean.TRUE.equals(request.januaryPromo()) && JanuaryPromo.isActive(LocalDate.now(BERLIN))) {
+            appointment.setPromo(JanuaryPromo.LABEL);
+        }
         Appointment saved = service.save(appointment);
         try {
             notificationService.notifyNewBooking(saved);

@@ -44,6 +44,7 @@ type AppointmentRow = {
   date: string;
   time: string;
   status: string;
+  promo: string;
 };
 
 type BlockedRow = {
@@ -110,6 +111,7 @@ function parseAppointments(raw: unknown): AppointmentRow[] {
       email: String(o.email ?? ""),
       phone: String(o.phone ?? ""),
       massageType: String(o.massageType ?? ""),
+      promo: String(o.promo ?? ""),
       date: String(o.date ?? ""),
       time: normalizeTimeDisplay(String(o.time ?? "")),
       status: String(o.status ?? "confirmed"),
@@ -729,7 +731,15 @@ export default function Admin() {
                         {a.firstName} {a.lastName}
                       </td>
                       <td>{a.phone}</td>
-                      <td className="admin-cell-muted">{a.massageType}</td>
+                      <td className="admin-cell-muted">
+                        {a.massageType}
+                        {a.promo && (
+                          <>
+                            <br />
+                            <strong>🌿 {a.promo}</strong>
+                          </>
+                        )}
+                      </td>
                       <td>{a.status}</td>
                       <td className="admin-actions">
                         <button type="button" className="admin-btn-small" onClick={() => openEdit(a)}>

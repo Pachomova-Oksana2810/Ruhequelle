@@ -12,6 +12,7 @@ public record BookingRequest(
         String massageType,
         LocalDate date,
         LocalTime time,
-        Boolean termsAccepted
+        Boolean termsAccepted,
+        Boolean januaryPromo
 ) {
 }

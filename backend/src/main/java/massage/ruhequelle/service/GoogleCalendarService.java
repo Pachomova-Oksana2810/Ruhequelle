@@ -382,7 +382,8 @@ public class GoogleCalendarService {
 
         return new Event()
                 .setSummary("Massage: " + firstName + " " + lastName + " - " + massageType)
-                .setDescription("Tel: " + phone + "\nEmail: " + email)
+                .setDescription("Tel: " + phone + "\nEmail: " + email
+                        + (appointment.getPromo() != null ? "\n" + appointment.getPromo() : ""))
                 .setStart(startDateTime)
                 .setEnd(endDateTime);
     }

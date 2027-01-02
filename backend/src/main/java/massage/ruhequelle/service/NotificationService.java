@@ -191,6 +191,10 @@ public class NotificationService {
                 + "Uhrzeit: " + a.getTime().format(TIME_FMT) + " Uhr\n"
                 + "Behandlung: " + (a.getMassageType() != null ? a.getMassageType() : "—") + "\n"
                 + "Adresse: Neustadt 23A, 56068 Koblenz\n\n"
+                + (a.getPromo() != null
+                        ? "Sie haben die " + a.getPromo() + " gewählt. Zur Vorauszahlung der vier Massagen und zu "
+                                + "den weiteren Terminen melden wir uns bei Ihnen.\n\n"
+                        : "")
                 + "Bis 24 Stunden vor dem Termin können Sie kostenfrei absagen oder verschieben: "
                 + "Tel. +49 170 599 6137 oder per Antwort auf diese E-Mail.\n"
                 + "Wenn Sie ohne Absage nicht erscheinen, berechnen wir eine Ausfallpauschale von 50 €, "
@@ -228,6 +232,9 @@ public class NotificationService {
     }
 
     private String buildMessage(Appointment a) {
+        String promo = a.getPromo() != null
+                ? "\n\n🌿 " + a.getPromo() + ": Bitte Vorauszahlung und weitere Termine vereinbaren."
+                : "";
         return String.format(
                 "Neue Terminbuchung:\n\n" +
                 "Name: %s %s\n" +
@@ -243,7 +250,7 @@ public class NotificationService {
                 a.getDate().format(DATE_FMT),
                 a.getTime().format(TIME_FMT),
                 a.getTermsAcceptedAt() != null ? a.getTermsAcceptedAt().format(DATE_TIME_FMT) + " Uhr" : "—"
-        );
+        ) + promo;
     }
 
     private void postTelegramMessageToOwner(String text) {
