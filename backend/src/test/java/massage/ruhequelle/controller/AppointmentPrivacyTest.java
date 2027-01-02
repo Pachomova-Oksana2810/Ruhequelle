@@ -98,7 +98,7 @@ class AppointmentPrivacyTest {
         HttpResponse<String> response = send(request("/api/appointments")
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString("""
-                        {"id":%d,"firstName":"Max","lastName":"Neu","date":"2030-01-08","time":"11:00"}
+                        {"id":%d,"firstName":"Max","lastName":"Neu","date":"2030-01-08","time":"11:00","termsAccepted":true}
                         """.formatted(id))));
         assertEquals(200, response.statusCode());
         assertEquals(2, appointmentRepository.count());

@@ -10,6 +10,7 @@ import Booking from "./pages/Booking";
 import Gallery from "./pages/Gallery";
 import Impressum from "./pages/Impressum";
 import Datenschutz from "./pages/Datenschutz";
+import Terminregelungen from "./pages/Terminregelungen";
 import Admin from "./pages/Admin";
 
 function AppShell() {
@@ -80,6 +81,7 @@ function AppShell() {
           <Route path="/appointment" element={<Booking />} />
           <Route path="/impressum" element={<Impressum />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
+          <Route path="/terminregelungen" element={<Terminregelungen />} />
           <Route path="/admin" element={<Admin />} />
         </Routes>
       </main>
@@ -124,6 +126,8 @@ function AppShell() {
             <Link to="/impressum">Impressum</Link>
             <span className="footer-sep">·</span>
             <Link to="/datenschutz">Datenschutz</Link>
+            <span className="footer-sep">·</span>
+            <Link to="/terminregelungen">Terminregelungen</Link>
           </div>
         </div>
       </footer>

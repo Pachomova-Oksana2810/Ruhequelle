@@ -91,6 +91,7 @@ export default function Booking() {
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const pageRef = useScrollAnimation<HTMLElement>();
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const now = new Date();
@@ -216,6 +217,10 @@ export default function Booking() {
       setError("Bitte alle Felder ausfüllen");
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setError("Bitte eine gültige E-Mail-Adresse eingeben");
+      return;
+    }
     if (!form.massageType) {
       setError("Bitte Art der Behandlung wählen");
       return;
@@ -228,22 +233,30 @@ export default function Booking() {
       setError("Bitte der Datenschutzerklärung zustimmen");
       return;
     }
+    if (!termsAccepted) {
+      setError("Bitte den Terminregelungen zustimmen");
+      return;
+    }
     setError("");
     try {
       await axios.post(`${API_URL}/api/appointments`, {
         firstName: form.firstName,
         lastName: form.lastName,
-        email: form.email,
+        email: form.email.trim(),
         phone: form.phone,
         massageType: form.massageType,
         date: form.date,
         time: form.time,
+        termsAccepted,
       });
-      setSuccess("Termin erfolgreich gebucht!");
+      setSuccess(
+        "Termin erfolgreich gebucht! Die Bestätigung mit den Terminregelungen (PDF) kommt per E-Mail."
+      );
       setForm({firstName: "", lastName: "", email: "", phone: "", massageType: "", date: "", time: ""});
       setSelectedDate("");
       setSelectedTime("");
       setPrivacyAccepted(false);
+      setTermsAccepted(false);
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         if (err.code === "ERR_NETWORK" || !err.response) {
@@ -505,6 +518,22 @@ export default function Booking() {
                 Terminbuchung zu. *
               </span>
             </label>
+            <label className="booking-privacy-consent">
+              <input
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+              />
+              <span>
+                Ich habe die{" "}
+                <Link to="/terminregelungen" target="_blank" rel="noopener noreferrer">
+                  Terminregelungen
+                </Link>{" "}
+                gelesen und stimme ihnen zu. Kostenfreie Absage bis 24 Stunden
+                vorher. Bei Nichterscheinen ohne Absage: Ausfallpauschale von
+                50 €, höchstens der Preis der Behandlung. *
+              </span>
+            </label>
             <button
               className="booking-submit-button"
               onClick={submit}
@@ -516,7 +545,8 @@ export default function Booking() {
                 !form.massageType ||
                 !form.date ||
                 !form.time ||
-                !privacyAccepted
+                !privacyAccepted ||
+                !termsAccepted
               }
             >
               Termin bestätigen

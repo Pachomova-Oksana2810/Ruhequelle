@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,11 @@ public class BrevoService {
      * @return null if Brevo accepted the message; otherwise a skip or failure reason
      */
     public String sendEmailOrError(String toEmail, String toName, String subject, String textContent) {
+        return sendEmailOrError(toEmail, toName, subject, textContent, null, null);
+    }
+
+    private String sendEmailOrError(String toEmail, String toName, String subject, String textContent,
+                                    String attachmentName, byte[] attachment) {
         if (apiKey == null || apiKey.isBlank()) {
             log.warn("Brevo sendEmail skipped: api key is blank");
             return "api key is blank";
@@ -59,6 +65,11 @@ public class BrevoService {
             body.put("to", List.of(toEntry));
             body.put("subject", subject);
             body.put("textContent", textContent != null ? textContent : "");
+            if (attachment != null) {
+                body.put("attachment", List.of(Map.of(
+                        "name", attachmentName,
+                        "content", Base64.getEncoder().encodeToString(attachment))));
+            }
 
             String url = BASE + "/smtp/email";
             restTemplate.postForObject(url, new HttpEntity<>(body, headers), String.class);
@@ -72,6 +83,11 @@ public class BrevoService {
 
     public void sendEmail(String toEmail, String toName, String subject, String textContent) {
         sendEmailOrError(toEmail, toName, subject, textContent);
+    }
+
+    public void sendEmailWithAttachment(String toEmail, String toName, String subject, String textContent,
+                                        String attachmentName, byte[] attachment) {
+        sendEmailOrError(toEmail, toName, subject, textContent, attachmentName, attachment);
     }
 
     /**

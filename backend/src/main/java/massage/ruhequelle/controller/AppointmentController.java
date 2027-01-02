@@ -1,10 +1,12 @@
 package massage.ruhequelle.controller;
 
+import massage.ruhequelle.dto.BookingRequest;
 import massage.ruhequelle.dto.SlotDto;
 import massage.ruhequelle.model.Appointment;
 import massage.ruhequelle.model.BlockedSlot;
 import massage.ruhequelle.repository.BlockedSlotRepository;
 import massage.ruhequelle.service.AppointmentService;
+import massage.ruhequelle.service.BookingTerms;
 import massage.ruhequelle.service.NotificationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,8 +15,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +30,7 @@ import java.util.stream.Collectors;
 public class AppointmentController {
 
     private static final Logger log = LoggerFactory.getLogger(AppointmentController.class);
+    private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
 
     private final AppointmentService service;
     private final NotificationService notificationService;
@@ -97,16 +103,24 @@ public class AppointmentController {
 
 
     @PostMapping
-    public ResponseEntity<?> save(@RequestBody Appointment appointment) {
-        // Set by the server only: a client-sent id would overwrite someone else's appointment
-        appointment.setId(null);
-        appointment.setGoogleCalendarEventId(null);
-        if (!service.isBookable(appointment.getDate(), appointment.getTime())) {
+    public ResponseEntity<?> save(@RequestBody BookingRequest request) {
+        if (!Boolean.TRUE.equals(request.termsAccepted())) {
+            return ResponseEntity.badRequest()
+                    .body("Bitte den Terminregelungen zustimmen. Falls das Feld fehlt, die Seite neu laden.");
+        }
+        if (!service.isBookable(request.date(), request.time())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Slot is not available");
         }
-        if (appointment.getStatus() == null || appointment.getStatus().isBlank()) {
-            appointment.setStatus("confirmed");
-        }
+        Appointment appointment = new Appointment();
+        appointment.setFirstName(request.firstName());
+        appointment.setLastName(request.lastName());
+        appointment.setEmail(request.email());
+        appointment.setPhone(request.phone());
+        appointment.setMassageType(request.massageType());
+        appointment.setDate(request.date());
+        appointment.setTime(request.time());
+        appointment.setTermsAcceptedAt(LocalDateTime.now(BERLIN).truncatedTo(ChronoUnit.SECONDS));
+        appointment.setTermsVersion(BookingTerms.VERSION);
         Appointment saved = service.save(appointment);
         try {
             notificationService.notifyNewBooking(saved);

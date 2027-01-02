@@ -41,7 +41,8 @@ export default function Datenschutz() {
           </li>
           <li>
             <strong>Buchungsdaten:</strong> Datum, Uhrzeit und Art der
-            Behandlung
+            Behandlung sowie Zeitpunkt und Fassung Ihrer Zustimmung zu den
+            Terminregelungen
           </li>
           <li>
             <strong>Bewertungen:</strong> Name, Sternebewertung, Text und Datum

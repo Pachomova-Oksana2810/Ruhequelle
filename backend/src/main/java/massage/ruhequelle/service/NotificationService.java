@@ -22,6 +22,7 @@ public class NotificationService {
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DATE_TIME_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm");
 
     private final BrevoService brevoService;
     private final RestTemplate restTemplate;
@@ -155,6 +156,7 @@ public class NotificationService {
                     "Neue Buchung: " + appointment.getFirstName() + " " + appointment.getLastName(),
                     body
             );
+            sendBookingConfirmation(appointment);
         } else {
             log.debug("Email notifications disabled");
         }
@@ -176,6 +178,36 @@ public class NotificationService {
                     telegramEnabled, telegramBotToken != null && !telegramBotToken.isBlank(),
                     telegramChatId != null && !telegramChatId.isBlank());
         }
+    }
+
+    /** Confirms the booking to the client and attaches the booking rules they accepted. */
+    private void sendBookingConfirmation(Appointment a) {
+        String firstName = a.getFirstName() != null ? a.getFirstName().trim() : "";
+        String lastName = a.getLastName() != null ? a.getLastName().trim() : "";
+        String clientName = (firstName + " " + lastName).trim();
+        String body = "Guten Tag " + clientName + ",\n\n"
+                + "vielen Dank für Ihre Buchung. Hiermit bestätigen wir Ihren Termin:\n\n"
+                + "Datum: " + a.getDate().format(DATE_FMT) + "\n"
+                + "Uhrzeit: " + a.getTime().format(TIME_FMT) + " Uhr\n"
+                + "Behandlung: " + (a.getMassageType() != null ? a.getMassageType() : "—") + "\n"
+                + "Adresse: Neustadt 23A, 56068 Koblenz\n\n"
+                + "Bis 24 Stunden vor dem Termin können Sie kostenfrei absagen oder verschieben: "
+                + "Tel. +49 170 599 6137 oder per Antwort auf diese E-Mail.\n"
+                + "Wenn Sie ohne Absage nicht erscheinen, berechnen wir eine Ausfallpauschale von 50 €, "
+                + "höchstens jedoch den Preis der gebuchten Behandlung.\n\n"
+                + "Die vollständigen Terminregelungen finden Sie im Anhang (PDF). Sie haben ihnen bei der Buchung am "
+                + a.getTermsAcceptedAt().format(DATE_TIME_FMT) + " Uhr zugestimmt.\n\n"
+                + "Wir freuen uns auf Sie!\n"
+                + "Ihr Ruhequelle-Team";
+        brevoService.sendEmailWithAttachment(
+                a.getEmail(),
+                clientName,
+                "Terminbestätigung: " + a.getDate().format(DATE_FMT) + " um " + a.getTime().format(TIME_FMT)
+                        + " Uhr – Ruhequelle",
+                body,
+                BookingTerms.FILE_NAME,
+                BookingTerms.pdf()
+        );
     }
 
     /** Tells the owner that a review is waiting for approval in the admin panel. */
@@ -203,12 +235,14 @@ public class NotificationService {
                 "Telefon: %s\n" +
                 "Behandlung: %s\n" +
                 "Datum: %s\n" +
-                "Uhrzeit: %s",
+                "Uhrzeit: %s\n" +
+                "Terminregelungen zugestimmt: %s",
                 a.getFirstName(), a.getLastName(),
                 a.getEmail(), a.getPhone(),
                 a.getMassageType() != null ? a.getMassageType() : "—",
                 a.getDate().format(DATE_FMT),
-                a.getTime().format(TIME_FMT)
+                a.getTime().format(TIME_FMT),
+                a.getTermsAcceptedAt() != null ? a.getTermsAcceptedAt().format(DATE_TIME_FMT) + " Uhr" : "—"
         );
     }
 
