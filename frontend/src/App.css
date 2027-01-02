@@ -724,6 +724,34 @@ body {
   justify-self: center;
 }
 
+/* Plakat mit Text: immer vollständig zeigen, nie beschneiden */
+.promo-card {
+  align-items: center;
+}
+
+.promo-card .action-image,
+.promo-card .action-image img {
+  height: auto;
+  min-height: 0;
+}
+
+.promo-card .action-image {
+  padding: 1.25rem;
+  background: none;
+}
+
+.promo-card .action-image img {
+  border-radius: 14px;
+}
+
+.promo-card:hover .action-image img {
+  transform: none;
+}
+
+.promo-card .action-content a:not(.pill-button) {
+  color: #8a6a42;
+}
+
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

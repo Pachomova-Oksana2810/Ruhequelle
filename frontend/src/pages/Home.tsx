@@ -7,6 +7,9 @@ import {useScrollAnimation} from "../hooks/useScrollAnimation";
 
 const NEWS_POLL_MS = 5000;
 
+/** Die Januar-Aktion verschwindet nach dem 31.01.2027 (Berliner Zeit) automatisch. */
+const JANUARY_PROMO_END = new Date("2027-02-01T00:00:00+01:00");
+
 function formatNewsDate(iso: string): string {
   if (!iso) {
     return "";
@@ -30,6 +33,8 @@ export default function Home() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [newsLoading, setNewsLoading] = useState(true);
   const [muted, setMuted] = useState(true);
+  const [showPromo] = useState(() => new Date() < JANUARY_PROMO_END);
+  const promoRef = useScrollAnimation<HTMLElement>();
   const newsRef = useScrollAnimation<HTMLElement>();
   const actionsRef = useScrollAnimation<HTMLElement>();
 
@@ -105,6 +110,80 @@ export default function Home() {
         </div>
         <div className="video-hero__scroll" aria-hidden />
       </div>
+
+      {showPromo && (
+        <>
+          <hr className="section-divider" />
+
+          <section
+            ref={promoRef}
+            className="page actions-page scroll-animate section-watermark"
+          >
+            <h2>Januar-Aktion bei Ruhequelle</h2>
+            <p className="actions-subtitle">
+              Starte entspannt ins neue Jahr und gönn dir regelmäßig eine
+              Auszeit vom Alltag. 🤍
+            </p>
+
+            <article className="action-card promo-card">
+              <div className="action-image">
+                <img
+                  src="/images/januar-aktion-2027.jpg"
+                  alt="Januar Special: 4 + 1 gratis. Vier Massagen buchen und die 5. Massage geschenkt bekommen. Gültig vom 01.01. bis 31.01."
+                  width={1024}
+                  height={1280}
+                />
+              </div>
+              <div className="action-content">
+                <h3 className="action-title">
+                  4 Massagen buchen und bezahlen – die 5. Massage bekommst du
+                  geschenkt!
+                </h3>
+                <p className="action-tagline">
+                  Im gesamten Januar wartet ein besonderes Angebot auf dich.
+                </p>
+                <p>
+                  <strong>Die Aktionsbedingungen:</strong>
+                </p>
+                <ul className="action-list">
+                  <li>
+                    Du buchst 4 Massagen und bezahlst diese direkt zusammen im
+                    Voraus.
+                  </li>
+                  <li>Als Dankeschön erhältst du eine 5. Massage kostenlos.</li>
+                  <li>
+                    Die Aktion gilt für Buchungen im Zeitraum vom 01.01. bis
+                    einschließlich 31.01.2027.
+                  </li>
+                  <li>
+                    Das Angebot gilt nur bei gemeinsamer Vorauszahlung der vier
+                    Massagen.
+                  </li>
+                  <li>
+                    Die Termine für deine Massagen werden individuell und nach
+                    Verfügbarkeit vereinbart.
+                  </li>
+                </ul>
+                <p>
+                  Eine wunderbare Gelegenheit, dir selbst etwas Gutes zu tun,
+                  regelmäßig Zeit für dich einzuplanen und dabei eine Massage
+                  geschenkt zu bekommen. 🌸
+                </p>
+                <p>
+                  Du möchtest dir das Angebot sichern?{" "}
+                  <a href="mailto:koldakova.anna88@gmail.com?subject=Januar-Aktion%204%2B1">
+                    Schreib mir gerne eine Nachricht
+                  </a>{" "}
+                  oder vereinbare direkt deinen Termin. Ich freue mich auf dich!
+                </p>
+                <Link className="pill-button" to="/appointment">
+                  Termin buchen
+                </Link>
+              </div>
+            </article>
+          </section>
+        </>
+      )}
 
       <hr className="section-divider" />
 
